@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samsung GMCS Target vs Achievement & Master Analytics Portal</title>
+
+  <!-- Tailwind CSS & FontAwesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- SheetJS & Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            samsung: {
+              blue: '#034EA2',
+              dark: '#001E4D',
+              accent: '#2B80FF',
+              light: '#EDF5FD'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .sticky-col-left { position: sticky; left: 0; z-index: 20; }
+    .sticky-tbl-head th { position: sticky; top: 0; z-index: 30; }
+    .sticky-corner { position: sticky; left: 0; top: 0; z-index: 40; }
+    .sticky-foot-corner { position: sticky; left: 0; bottom: 0; z-index: 40; }
+
+    .marquee-container { overflow: hidden; white-space: nowrap; position: relative; }
+    .marquee-content { display: inline-flex; animation: marqueeSlide 28s linear infinite; }
+    .marquee-container:hover .marquee-content { animation-play-state: paused; }
+    @keyframes marqueeSlide {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Exact Excel Header Color Coding for 33-Column Overview */
+    .xl-yellow { background-color: #fef08a !important; color: #1e293b !important; }
+    .xl-red-text { color: #dc2626 !important; background-color: #e2e8f0 !important; }
+    .xl-green { background-color: #dcfce7 !important; color: #166534 !important; }
+    .xl-default { background-color: #e2e8f0 !important; color: #1e293b !important; }
+
+    @keyframes slideInToast {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim { animation: slideInToast 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-blue-100 selection:text-samsung-blue">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Top Sliding Marquee Bar -->
+  <div class="bg-slate-900 border-b border-blue-900/40 text-blue-200 text-xs py-1.5 px-3 font-semibold tracking-wide shadow-inner marquee-container">
+    <div class="marquee-content items-center gap-8">
+      <span class="flex items-center gap-2"><i class="fa-solid fa-sparkles text-amber-400"></i> Samsung GMCS Target vs Achievement Portal</span>
+      <span class="text-white bg-blue-600/70 px-3 py-0.5 rounded-full border border-blue-400/40 font-bold flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-user-check text-emerald-400"></i> Created by Vaibhav Zambare</span>
+      <span class="flex items-center gap-2"><i class="fa-solid fa-bolt text-yellow-400"></i> Zero VLOOKUP &amp; Auto Pivot Engine &bull; All 33 Columns Filterable &bull; 7-Day Activation Tracker</span>
+      <span class="text-white bg-blue-600/70 px-3 py-0.5 rounded-full border border-blue-400/40 font-bold flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-chart-line text-emerald-400"></i> Instant Store-wise Target vs Achievement</span>
+    </div>
+  </div>
+
+  <!-- Sticky Samsung Gradient Header -->
+  <header class="bg-gradient-to-r from-samsung-dark via-samsung-blue to-blue-700 text-white shadow-xl sticky top-0 z-50">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/20 shadow-inner">
+          <i class="fa-solid fa-bullseye text-blue-200 text-lg sm:text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight flex items-center gap-2 flex-wrap">
+            Samsung GMCS Target vs Achievement Portal
+            <span class="text-[10px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 px-2 py-0.5 rounded-full">v6.1 Live</span>
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-100/80">Auto-VLOOKUP Target Engine &bull; SEL NAME &amp; 7-Day Activation &bull; All 33 Columns</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 text-xs">
+        <div class="hidden md:flex items-center gap-2 mr-1 border-r border-white/20 pr-3">
+          <i class="fa-solid fa-circle-user text-emerald-400 text-lg"></i>
+          <div class="flex flex-col">
+            <span class="text-[9px] text-blue-200 font-medium uppercase tracking-wider leading-none">Portal Admin</span>
+            <span class="font-bold text-xs leading-tight text-white">Vaibhav Zambare</span>
+          </div>
+        </div>
+
+        <div id="statusBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 font-semibold">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="statusText" class="text-[11px]">No Data Loaded</span>
+        </div>
+
+        <button id="resetPortalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition-all font-semibold flex items-center gap-1.5 text-[11px] sm:text-xs shadow-sm">
+          <i class="fa-solid fa-rotate-left"></i> <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 w-full space-y-5">
+
+    <!-- 1. Dual File Upload + Demo Data Section -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i> Upload GMCS Sales &amp; Target Sheets
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Upload your 33-column GMCS Excel/CSV file to automatically calculate Store-wise Qty, Val CR, Pivot &amp; 7-Day Validated Achievement.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <button id="downloadTargetTemplateBtn" type="button" class="flex-1 sm:flex-none text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all border border-slate-200 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-download text-samsung-blue"></i> Sample Target Template (.xlsx)
+          </button>
+          <button id="loadDemoBtn" type="button" class="flex-1 sm:flex-none text-xs font-bold px-4 py-2 rounded-xl bg-samsung-blue text-white hover:bg-blue-700 transition-all shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Load West Region Demo Data
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Primary Sales Sheet Dropzone -->
+        <div id="salesDropZone" class="lg:col-span-2 border-2 border-dashed border-slate-300 hover:border-samsung-blue bg-slate-50/70 hover:bg-blue-50/30 rounded-2xl p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center">
+          <input type="file" id="salesFileInput" accept=".xlsx,.xls,.xlsb,.csv" class="hidden" />
+          <div class="w-11 h-11 rounded-full bg-blue-100 text-samsung-blue flex items-center justify-center text-lg mb-2 shadow-sm">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-slate-800">1. Upload GMCS Sales Sheet (.xlsx, .xls, .csv)</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Drag &amp; drop or click to browse &bull; Supports all 33 GMCS columns</p>
+          <div id="salesFileInfo" class="mt-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full hidden"></div>
+        </div>
+
+        <!-- Optional Target Sheet Dropzone (Auto-VLOOKUP) -->
+        <div id="targetDropZone" class="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/30 hover:bg-emerald-50/60 rounded-2xl p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center">
+          <input type="file" id="targetFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg mb-2 shadow-sm">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-slate-800">2. Optional Target Sheet (Auto-VLOOKUP)</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Maps <code class="bg-white px-1 rounded border">GMCS Dealer Code</code> &rarr; <code class="bg-white px-1 rounded border">Target</code></p>
+          <div id="targetFileInfo" class="mt-2.5 text-xs font-bold text-samsung-blue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Container (Hidden until data is loaded) -->
+    <div id="dashboardContainer" class="hidden space-y-5">
+
+      <!-- 2. Dark Slate Filter Control Center -->
+      <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-700">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-samsung-accent/20 text-samsung-accent flex items-center justify-center border border-samsung-accent/30">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold tracking-wide">Dynamic Filter Control Center</h3>
+              <p class="text-[11px] text-slate-400">Filter by SEL NAME, 7 Days Activated, or any of the 33 Excel columns &mdash; all views sync live.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="toggleAll33FiltersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/40 text-blue-100 text-xs font-bold transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-table-columns"></i>
+              <span id="all33BtnLabel">All 33 Column Filters (0 active)</span>
+              <i id="all33Chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+            </button>
+            <button id="resetAllFiltersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/35 border border-red-400/30 text-red-200 text-xs font-bold transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i> Reset All Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Filter Bar -->
+        <div id="quickFiltersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-2.5"></div>
+
+        <!-- Expandable All 33 Column Filters Panel -->
+        <div id="all33FiltersPanel" class="hidden mt-4 pt-4 border-t border-slate-700/80">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+            <span class="text-xs font-bold text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-filter"></i> Every Column in Sheet (All 33 Filters)
+            </span>
+            <div class="relative w-full sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="searchFilterColumnInput" placeholder="Search filter column..." class="w-full bg-slate-800/90 text-white text-xs rounded-xl border border-slate-600 pl-8 pr-3 py-1.5 focus:outline-none focus:border-samsung-accent" />
+            </div>
+          </div>
+          <div id="all33FiltersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Active Filter Pills Bar -->
+        <div id="activeFilterPillsBar" class="hidden mt-3.5 pt-3 border-t border-slate-700/70 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-400 mr-1">Active Filters:</span>
+          <div id="activeFilterPillsList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- 3. 6 KPI Summary Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-samsung-blue flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] text-slate-500 font-semibold truncate">Total Qty</p>
+            <h4 id="kpiSalesQty" class="text-lg font-extrabold text-slate-900 leading-tight">0</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] text-slate-500 font-semibold truncate">Total Target</p>
+            <h4 id="kpiTargetQty" class="text-lg font-extrabold text-slate-900 leading-tight">0</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-percent"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] text-slate-500 font-semibold truncate">Achievement %</p>
+            <span id="kpiAchPct" class="inline-block text-sm font-extrabold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 mt-0.5">0.0%</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] text-slate-500 font-semibold truncate">Active Stores</p>
+            <h4 id="kpiActiveStores" class="text-lg font-extrabold text-slate-900 leading-tight">0</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] text-slate-500 font-semibold truncate">Total Val CR</p>
+            <h4 id="kpiValCr" class="text-base font-extrabold text-slate-900 leading-tight truncate">0.0000 Cr</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] text-slate-500 font-semibold truncate">7-Day Validated Qty</p>
+            <div class="flex items-baseline gap-1.5">
+              <h4 id="kpi7DayQty" class="text-base font-extrabold text-slate-900 leading-tight">0</h4>
+              <span id="kpi7DayPct" class="text-[11px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-md">0%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Interactive Dashboard Navigation Tabs -->
+      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 flex flex-wrap gap-1.5">
+        <button type="button" data-tab="tabTargetAch" class="tab-btn flex-1 min-w-[160px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-samsung-blue text-white shadow-sm">
+          <i class="fa-solid fa-bullseye"></i> <span>1. Store Target vs Achievement</span>
+        </button>
+        <button type="button" data-tab="tabPivot" class="tab-btn flex-1 min-w-[160px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-table-cells"></i> <span>2. Auto-Pivot Matrix</span>
+        </button>
+        <button type="button" data-tab="tabOverview" class="tab-btn flex-1 min-w-[160px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-table"></i> <span>3. Full 33-Col Excel Overview</span>
+        </button>
+        <button type="button" data-tab="tabCharts" class="tab-btn flex-1 min-w-[160px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-chart-pie"></i> <span>4. Visual Charts &amp; Analytics</span>
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: STORE TARGET VS ACHIEVEMENT ================= -->
+      <section id="tabTargetAch" class="tab-panel bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star text-samsung-blue"></i> Store-Wise Target vs Achievement (GMCS Dealer Code)
+            </h3>
+            <p class="text-xs text-slate-500">Edit any store's Target Qty inline &mdash; auto-saves in browser &amp; recalculates Ach % and Gap instantly.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <div class="relative flex-1 sm:w-56">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="tvaSearchInput" placeholder="Search Dealer Code, SEL, City..." class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-2 focus:outline-none focus:border-samsung-blue" />
+            </div>
+            <button id="copyWhatsappBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition-all flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Copy WhatsApp Summary
+            </button>
+            <button id="exportTvaExcelBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> Export Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[540px] border border-slate-200 rounded-xl shadow-inner">
+          <table id="tvaTable" class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-300 sticky-tbl-head">
+              <tr>
+                <th class="py-2.5 px-3 bg-slate-100 text-center w-10">#</th>
+                <th data-sort="dealerCode" class="tva-sort py-2.5 px-3 bg-slate-100 sticky-corner border-r border-slate-200 cursor-pointer hover:bg-slate-200">GMCS Dealer Code <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="dealerName" class="tva-sort py-2.5 px-3 bg-slate-100 cursor-pointer hover:bg-slate-200">GMCS Dealer Name <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="selName" class="tva-sort py-2.5 px-3 bg-slate-100 cursor-pointer hover:bg-slate-200">SEL NAME <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="chain" class="tva-sort py-2.5 px-3 bg-slate-100 cursor-pointer hover:bg-slate-200">Chain <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="city" class="tva-sort py-2.5 px-3 bg-slate-100 cursor-pointer hover:bg-slate-200">City <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="target" class="tva-sort py-2.5 px-3 bg-blue-50 text-center cursor-pointer hover:bg-blue-100">Target Qty <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="achieved" class="tva-sort py-2.5 px-3 bg-slate-100 text-center cursor-pointer hover:bg-slate-200">Achieved Qty <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="sevenDayAct" class="tva-sort py-2.5 px-3 bg-teal-50 text-center cursor-pointer hover:bg-teal-100">7D Act. Qty <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="gap" class="tva-sort py-2.5 px-3 bg-slate-100 text-center cursor-pointer hover:bg-slate-200">Gap <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="achPct" class="tva-sort py-2.5 px-3 bg-slate-100 text-center min-w-[130px] cursor-pointer hover:bg-slate-200">Ach % <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+                <th data-sort="valCr" class="tva-sort py-2.5 px-3 bg-slate-100 text-right cursor-pointer hover:bg-slate-200">Val CR <i class="fa-solid fa-sort text-slate-400 ml-1"></i></th>
+              </tr>
+            </thead>
+            <tbody id="tvaTbody" class="divide-y divide-slate-100 font-medium"></tbody>
+            <tfoot id="tvaTfoot" class="bg-slate-200 text-slate-900 font-extrabold border-t-2 border-slate-300 sticky bottom-0 z-20"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: AUTO-PIVOT MATRIX ================= -->
+      <section id="tabPivot" class="tab-panel hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-samsung-blue"></i> Auto-Pivot Matrix
+            </h3>
+            <p class="text-xs text-slate-500">Zero Excel Pivot Table needed &mdash; switch rows, columns, and metrics instantaneously.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Rows:</span>
+              <select id="pivotRowSelect" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none">
+                <option value="GMCS Dealer Code" selected>GMCS Dealer Code</option>
+                <option value="SEL NAME">SEL NAME</option>
+                <option value="ABM Name">ABM Name</option>
+                <option value="Chain">Chain</option>
+                <option value="City">City</option>
+                <option value="State">State</option>
+                <option value="ZSM">ZSM</option>
+                <option value="GMCS SPC Name">GMCS SPC Name</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Cols:</span>
+              <select id="pivotColSelect" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none">
+                <option value="Focus" selected>Focus</option>
+                <option value="Model">Model</option>
+                <option value="Model Category">Model Category</option>
+                <option value="SEG1">SEG1</option>
+                <option value="4G/5G">4G/5G</option>
+                <option value="Sales Date">Sales Date</option>
+                <option value="Activation Status">Activation Status</option>
+                <option value="Chain">Chain</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Metric:</span>
+              <select id="pivotMetricSelect" class="text-xs font-bold text-samsung-blue bg-transparent focus:outline-none">
+                <option value="qty" selected>Quantity (Count)</option>
+                <option value="valCr">Val CR (Sum)</option>
+                <option value="dp">DP (Sum)</option>
+              </select>
+            </div>
+            <button id="exportPivotExcelBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> Export Pivot
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[540px] border border-slate-200 rounded-xl shadow-inner">
+          <table id="pivotTable" class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead id="pivotThead" class="bg-slate-100 text-slate-800 font-bold border-b border-slate-300 sticky-tbl-head"></thead>
+            <tbody id="pivotTbody" class="divide-y divide-slate-100 font-medium"></tbody>
+            <tfoot id="pivotTfoot" class="bg-slate-200 text-slate-900 font-extrabold border-t-2 border-slate-300 sticky bottom-0 z-20"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: FULL 33-COLUMN EXCEL OVERVIEW ================= -->
+      <section id="tabOverview" class="tab-panel hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-table text-samsung-blue"></i> Full Excel Data Overview (All 33 Columns + Act. Gap)
+            </h3>
+            <p id="overviewRowCounter" class="text-xs text-slate-500 mt-0.5">Showing 0–0 of 0 filtered rows</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div class="relative flex-1 sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="overviewGlobalSearch" placeholder="Instant search across all 33 columns..." class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-2 focus:outline-none focus:border-samsung-blue" />
+            </div>
+            <select id="overviewPageSize" class="text-xs font-bold rounded-xl border border-slate-300 px-2.5 py-2 bg-white focus:outline-none focus:border-samsung-blue">
+              <option value="50">50 / page</option>
+              <option value="100" selected>100 / page</option>
+              <option value="250">250 / page</option>
+            </select>
+            <button id="exportFilteredSheetBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> Export Filtered
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[540px] border border-slate-200 rounded-xl shadow-inner">
+          <table id="overviewTable" class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead id="overviewThead" class="font-bold border-b border-slate-300 sticky-tbl-head"></thead>
+            <tbody id="overviewTbody" class="divide-y divide-slate-100 font-medium"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
+          <span id="overviewPageInfo" class="text-xs font-semibold text-slate-600">Page 1 of 1</span>
+          <div class="flex items-center gap-2">
+            <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-xs font-bold text-slate-700 transition-all flex items-center gap-1">
+              <i class="fa-solid fa-chevron-left"></i> Prev
+            </button>
+            <button id="nextPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-xs font-bold text-slate-700 transition-all flex items-center gap-1">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: VISUAL CHARTS & ANALYTICS ================= -->
+      <section id="tabCharts" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Chart 1: Top 15 Stores Target vs Achieved -->
+          <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="mb-3">
+              <h4 class="text-sm font-extrabold text-slate-900">Top 15 Stores (GMCS Dealer Code) &mdash; Target vs Achieved</h4>
+              <p class="text-[11px] text-slate-500">Live comparison of Target Qty and Achieved Sales Qty</p>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="topStoresChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Share Doughnut -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+              <h4 class="text-sm font-extrabold text-slate-900">Sales Share</h4>
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+                <button type="button" data-share="Model Category" class="share-switch-btn px-2 py-1 rounded-lg bg-white shadow-xs text-samsung-blue">Category</button>
+                <button type="button" data-share="SEG1" class="share-switch-btn px-2 py-1 rounded-lg text-slate-600">SEG1</button>
+                <button type="button" data-share="4G/5G" class="share-switch-btn px-2 py-1 rounded-lg text-slate-600">4G/5G</button>
+              </div>
+            </div>
+            <div class="relative h-64 w-full my-auto flex items-center justify-center">
+              <canvas id="shareDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 3: Date-wise Sales Trend -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">Date-wise Sales Trend (Sales Date)</h4>
+              <p class="text-[11px] text-slate-500">Daily unit movement across active filters</p>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              <button id="trendBarBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white shadow-xs text-samsung-blue text-[11px]">Bar</button>
+              <button id="trendLineBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 text-[11px]">Line</button>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="dateTrendChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3.5 mt-auto text-center text-xs text-slate-500 font-medium">
+    Samsung GMCS Target vs Achievement Engine &bull; Designed by <span class="text-samsung-blue font-bold">Vaibhav Zambare</span>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. CONSTANTS & EXACT 33 COLUMNS
+      // =========================================================================
+      const EXACT_33_COLUMNS = [
+        'GMCS SPC Code', 'GMCS Dealer Code', 'SEL NAME', 'Model', 'DP', 'Val CR',
+        'Sales Date', 'Focus', 'SEG1', 'SEG2', 'ZSM', 'ABM Name', 'Chain', 'IMEI',
+        'Model Code', 'Region', 'State', 'City', 'GMCS SPC Name', 'GMCS Dealer Name',
+        'DMS Seller Code', 'DMS Seller Name', 'DMS Dealer Code', 'DMS Dealer Name',
+        'Sales In Date(yyyymmdd)', 'Validation Remarks', 'Dealer Group',
+        'Activation Status', 'Activation Date', 'SalesCategory', 'SEG TYPE',
+        'Model Category', '4G/5G'
+      ];
+
+      // Primary Filter Bar Columns (+ 7 Days Activated dropdown)
+      const PRIMARY_FILTER_COLS = [
+        'SEL NAME', 'GMCS Dealer Code', 'ABM Name', 'Chain',
+        'Focus', 'Model Category', 'Activation Status'
+      ];
+
+      const HIGH_CARDINALITY_COLS = new Set(['IMEI', 'DMS Seller Code', 'DMS Dealer Code']);
+
+      // Exact Excel Header Color Coding
+      const XL_YELLOW_COLS = new Set(['Model', 'DP', 'Val CR', 'Focus', 'ZSM', 'ABM Name', 'Chain', 'IMEI', 'DMS Seller Code', 'Sales In Date(yyyymmdd)']);
+      const XL_RED_TEXT_COLS = new Set(['SEG1', 'SEG2', 'SEG TYPE']);
+      const XL_GREEN_COLS = new Set(['Model Category', '4G/5G']);
+
+      const STORAGE_KEY_TARGETS = 'gmcs_portal_targets_v6';
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const State = {
+        rawRows: [],
+        filteredRows: [],
+        headers: [],
+        activeFilters: {},
+        sevenDayFilter: 'ALL', // 'ALL' | 'WITHIN_7' | 'BEYOND_7' | 'NOT_ACTIVATED'
+        targets: loadSavedTargets(),
+        activeTab: 'tabTargetAch',
+        tvaSearch: '',
+        tvaSort: { key: 'achieved', dir: 'desc' },
+        tvaAggregated: [],
+        overviewSearch: '',
+        overviewPage: 1,
+        overviewPageSize: 100,
+        chartShareField: 'Model Category',
+        chartTrendType: 'bar',
+        charts: { topStores: null, doughnut: null, trend: null }
+      };
+
+      // =========================================================================
+      // 3. HELPER UTILITIES
+      // =========================================================================
+      function loadSavedTargets() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_TARGETS);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveTargets() {
+        try {
+          localStorage.setItem(STORAGE_KEY_TARGETS, JSON.stringify(State.targets));
+        } catch (e) {
+          // Ignore storage quota issues in restricted iframes
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-red-600 text-white border-red-500',
+          info: 'bg-slate-900 text-white border-slate-700'
+        };
+        const icons = {
+          success: 'fa-circle-check',
+          error: 'fa-circle-exclamation',
+          info: 'fa-circle-info'
+        };
+        const el = document.createElement('div');
+        el.className = `toast-anim pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-bold ${colors[type] || colors.info}`;
+        el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function parseNum(val) {
+        if (typeof val === 'number') return isNaN(val) ? 0 : val;
+        const cleaned = String(val === null || val === undefined ? '' : val).replace(/[^0-9.-]/g, '');
+        const n = parseFloat(cleaned);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function getMonthAbbr(m) {
+        return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] || 'Dec';
+      }
+
+      function formatDateObj(d) {
+        if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        const mm = getMonthAbbr(d.getUTCMonth() + 1);
+        const yy = String(d.getUTCFullYear()).slice(-2);
+        return `${dd}-${mm}-${yy}`;
+      }
+
+      // Safely parse Excel serial dates, ISO dates, DD-MM-YYYY, DD-MMM-YY, YYYYMMDD -> UTC midnight ms
+      function parseDateToMidnightMs(val) {
+        if (val === null || val === undefined || val === '') return null;
+        if (val instanceof Date && !isNaN(val.getTime())) {
+          return Date.UTC(val.getFullYear(), val.getMonth(), val.getDate());
+        }
+        if (typeof val === 'number' && val > 25000 && val < 80000) {
+          const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+          return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        }
+        const str = String(val).trim();
+        if (!str || str === '-' || str.toLowerCase() === 'null') return null;
+
+        // YYYYMMDD
+        if (/^\d{8}$/.test(str)) {
+          return Date.UTC(parseInt(str.slice(0, 4), 10), parseInt(str.slice(4, 6), 10) - 1, parseInt(str.slice(6, 8), 10));
+        }
+
+        // ISO YYYY-MM-DD
+        const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (isoMatch) {
+          return Date.UTC(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+        }
+
+        // DD-MM-YYYY or DD/MM/YYYY
+        const dmyNum = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+        if (dmyNum) {
+          let y = parseInt(dmyNum[3], 10);
+          if (y < 100) y += 2000;
+          return Date.UTC(y, parseInt(dmyNum[2], 10) - 1, parseInt(dmyNum[1], 10));
+        }
+
+        // DD-MMM-YY or DD-MMM-YYYY
+        const dmyMon = str.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[-\s](\d{2,4})/);
+        if (dmyMon) {
+          const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+          const mIdx = months[dmyMon[2].toLowerCase()];
+          if (mIdx !== undefined) {
+            let y = parseInt(dmyMon[3], 10);
+            if (y < 100) y += 2000;
+            return Date.UTC(y, mIdx, parseInt(dmyMon[1], 10));
+          }
+        }
+
+        const fallback = new Date(str);
+        if (!isNaN(fallback.getTime())) {
+          return Date.UTC(fallback.getFullYear(), fallback.getMonth(), fallback.getDate());
+        }
+        return null;
+      }
+
+      function computeActivationMeta(salesRaw, actRaw, actStatusRaw) {
+        const status = String(actStatusRaw || '').trim().toLowerCase();
+        const salesMs = parseDateToMidnightMs(salesRaw);
+        const actMs = parseDateToMidnightMs(actRaw);
+
+        if (status !== 'yes' || actMs === null) {
+          return { gapDays: null, bucket: 'NOT_ACTIVATED' };
+        }
+        if (salesMs === null) {
+          return { gapDays: null, bucket: 'BEYOND_7' };
+        }
+        const gapDays = Math.round((actMs - salesMs) / 86400000);
+        if (gapDays >= 0 && gapDays <= 7) {
+          return { gapDays, bucket: 'WITHIN_7' };
+        }
+        return { gapDays, bucket: 'BEYOND_7' };
+      }
+
+      function normalizeCell(val, colName) {
+        if (val === null || val === undefined || val === '') return '';
+        if (colName === 'Sales Date' || colName === 'Activation Date') {
+          const ms = parseDateToMidnightMs(val);
+          if (ms !== null) return formatDateObj(new Date(ms));
+        }
+        return String(val).trim();
+      }
+
+      function sortDateLabels(arr) {
+        return arr.sort((a, b) => {
+          const ma = parseDateToMidnightMs(a);
+          const mb = parseDateToMidnightMs(b);
+          if (ma !== null && mb !== null) return ma - mb;
+          return String(a).localeCompare(String(b));
+        });
+      }
+
+      // =========================================================================
+      // 4. DATA INGESTION (SALES EXCEL + TARGET EXCEL)
+      // =========================================================================
+      function loadDataset(rawJsonRows, sourceLabel) {
+        if (!Array.isArray(rawJsonRows) || !rawJsonRows.length) {
+          showToast('Uploaded file contains no rows.', 'error');
+          return;
+        }
+
+        // Preserve exact 33-column order, plus any extra columns in the uploaded sheet
+        const rawKeys = Object.keys(rawJsonRows[0]);
+        const orderedHeaders = [];
+        EXACT_33_COLUMNS.forEach(col => {
+          if (rawKeys.includes(col)) orderedHeaders.push(col);
+        });
+        rawKeys.forEach(col => {
+          if (!orderedHeaders.includes(col)) orderedHeaders.push(col);
+        });
+
+        State.headers = orderedHeaders;
+        State.rawRows = rawJsonRows.map(row => {
+          const clean = {};
+          orderedHeaders.forEach(h => {
+            clean[h] = normalizeCell(row[h], h);
+          });
+          clean._dpNum = parseNum(row['DP']);
+          clean._valCrNum = parseNum(row['Val CR']);
+          const actMeta = computeActivationMeta(row['Sales Date'], row['Activation Date'], row['Activation Status']);
+          clean._gapDays = actMeta.gapDays;
+          clean._actBucket = actMeta.bucket;
+          return clean;
+        });
+
+        State.activeFilters = {};
+        State.sevenDayFilter = 'ALL';
+        State.overviewPage = 1;
+
+        // Update status UI
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        document.getElementById('statusText').textContent = `${State.rawRows.length.toLocaleString()} Rows Loaded`;
+        const infoBox = document.getElementById('salesFileInfo');
+        infoBox.textContent = `${sourceLabel} (${State.rawRows.length.toLocaleString()} rows, ${State.headers.length} cols)`;
+        infoBox.classList.remove('hidden');
+
+        document.getElementById('dashboardContainer').classList.remove('hidden');
+
+        buildAllFilters();
+        applyFiltersAndRender();
+        showToast(`Loaded ${State.rawRows.length.toLocaleString()} rows successfully!`, 'success');
+      }
+
+      function handleSalesFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array', cellDates: true });
+            const sheetName = wb.SheetNames.includes('Sheet1') ? 'Sheet1' : wb.SheetNames[0];
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+            loadDataset(rows, file.name);
+          } catch (err) {
+            showToast('Failed to parse Excel/CSV file. Please check format.', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function handleTargetFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+            let mappedCount = 0;
+            rows.forEach(r => {
+              const codeKey = Object.keys(r).find(k => k.toLowerCase().includes('dealer') && k.toLowerCase().includes('code')) || Object.keys(r)[0];
+              const targetKey = Object.keys(r).find(k => k.toLowerCase().includes('target')) || Object.keys(r)[1];
+              const code = String(r[codeKey] || '').trim();
+              const tgt = parseNum(r[targetKey]);
+              if (code) {
+                State.targets[code] = tgt;
+                mappedCount++;
+              }
+            });
+            saveTargets();
+            const tInfo = document.getElementById('targetFileInfo');
+            tInfo.textContent = `${file.name} (${mappedCount} store targets mapped)`;
+            tInfo.classList.remove('hidden');
+            if (State.rawRows.length) applyFiltersAndRender();
+            showToast(`Mapped targets for ${mappedCount} stores!`, 'success');
+          } catch (err) {
+            showToast('Failed to read Target sheet.', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // Dropzone bindings
+      const salesDropZone = document.getElementById('salesDropZone');
+      const salesFileInput = document.getElementById('salesFileInput');
+      salesDropZone.addEventListener('click', () => salesFileInput.click());
+      salesDropZone.addEventListener('dragover', (e) => { e.preventDefault(); salesDropZone.classList.add('border-samsung-blue', 'bg-blue-50/50'); });
+      salesDropZone.addEventListener('dragleave', () => salesDropZone.classList.remove('border-samsung-blue', 'bg-blue-50/50'));
+      salesDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        salesDropZone.classList.remove('border-samsung-blue', 'bg-blue-50/50');
+        if (e.dataTransfer.files.length) handleSalesFile(e.dataTransfer.files[0]);
+      });
+      salesFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleSalesFile(e.target.files[0]);
+      });
+
+      const targetDropZone = document.getElementById('targetDropZone');
+      const targetFileInput = document.getElementById('targetFileInput');
+      targetDropZone.addEventListener('click', () => targetFileInput.click());
+      targetDropZone.addEventListener('dragover', (e) => { e.preventDefault(); targetDropZone.classList.add('border-emerald-500', 'bg-emerald-50'); });
+      targetDropZone.addEventListener('dragleave', () => targetDropZone.classList.remove('border-emerald-500', 'bg-emerald-50'));
+      targetDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        targetDropZone.classList.remove('border-emerald-500', 'bg-emerald-50');
+        if (e.dataTransfer.files.length) handleTargetFile(e.dataTransfer.files[0]);
+      });
+      targetFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleTargetFile(e.target.files[0]);
+      });
+
+      // Sample Target Template Download
+      document.getElementById('downloadTargetTemplateBtn').addEventListener('click', () => {
+        const sampleRows = [
+          { 'GMCS Dealer Code': 'MHAD001021', 'Target': 28 },
+          { 'GMCS Dealer Code': 'MHAD001045', 'Target': 24 },
+          { 'GMCS Dealer Code': 'MHAD002019', 'Target': 32 }
+        ];
+        const ws = XLSX.utils.json_to_sheet(sampleRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Targets');
+        XLSX.writeFile(wb, 'GMCS_Target_Template.xlsx');
+        showToast('Downloaded GMCS_Target_Template.xlsx', 'success');
+      });
+
+      // =========================================================================
+      // 5. DYNAMIC FILTER BUILDER (PRIMARY + ALL 33 COLUMNS)
+      // =========================================================================
+      function getUniqueValues(colName) {
+        const set = new Set();
+        for (let i = 0; i < State.rawRows.length; i++) {
+          const v = State.rawRows[i][colName];
+          if (v !== '' && v !== undefined && v !== null) set.add(v);
+        }
+        const arr = Array.from(set);
+        if (colName === 'Sales Date' || colName === 'Activation Date') {
+          return sortDateLabels(arr);
+        }
+        return arr.sort((a, b) => String(a).localeCompare(String(b)));
+      }
+
+      function createFilterElement(col, prefix) {
+        const wrap = document.createElement('div');
+        wrap.className = 'filter-col-item';
+        wrap.dataset.colSearch = col.toLowerCase();
+
+        const isSel = col === 'SEL NAME';
+        const labelClass = isSel ? 'text-amber-300 font-extrabold' : 'text-slate-300 font-semibold';
+        const borderClass = isSel ? 'border-amber-400/60 bg-slate-800' : 'border-slate-600 bg-slate-800';
+
+        if (HIGH_CARDINALITY_COLS.has(col)) {
+          wrap.innerHTML = `
+            <label class="block text-[10px] ${labelClass} mb-1 truncate" title="${escapeHtml(col)}">${escapeHtml(col)}</label>
+            <input type="text" data-filter-col="${escapeHtml(col)}" placeholder="Search ${escapeHtml(col)}..."
+              class="filter-input w-full ${borderClass} text-white text-[11px] rounded-xl border px-2.5 py-1.5 focus:outline-none focus:border-samsung-accent" />
+          `;
+        } else {
+          const vals = getUniqueValues(col);
+          const optionsHtml = `<option value="">All (${vals.length})</option>` +
+            vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+          wrap.innerHTML = `
+            <label class="block text-[10px] ${labelClass} mb-1 truncate" title="${escapeHtml(col)}">
+              ${isSel ? '<i class="fa-solid fa-user-tie mr-1"></i>' : ''}${escapeHtml(col)}
+            </label>
+            <select data-filter-col="${escapeHtml(col)}"
+              class="filter-input w-full ${borderClass} text-white text-[11px] rounded-xl border px-2.5 py-1.5 focus:outline-none focus:border-samsung-accent">
+              ${optionsHtml}
+            </select>
+          `;
+        }
+
+        const inputEl = wrap.querySelector('.filter-input');
+        const evt = inputEl.tagName === 'SELECT' ? 'change' : 'input';
+        inputEl.addEventListener(evt, function () {
+          const val = this.value.trim();
+          if (val) {
+            State.activeFilters[col] = val;
+          } else {
+            delete State.activeFilters[col];
+          }
+          // Sync duplicate inputs (Primary bar <-> All 33 panel)
+          document.querySelectorAll('.filter-input').forEach(el => {
+            if (el.dataset.filterCol === col && el !== this) {
+              el.value = this.value;
+            }
+          });
+          State.overviewPage = 1;
+          applyFiltersAndRender();
+        });
+
+        return wrap;
+      }
+
+      function buildAllFilters() {
+        const quickGrid = document.getElementById('quickFiltersGrid');
+        const allGrid = document.getElementById('all33FiltersGrid');
+        quickGrid.innerHTML = '';
+        allGrid.innerHTML = '';
+
+        // 1. Primary Filters (SEL NAME first, then 7 Days Activated, then key columns)
+        if (State.headers.includes('SEL NAME')) {
+          quickGrid.appendChild(createFilterElement('SEL NAME', 'qf'));
+        }
+
+        // Dedicated "7 Days Activated" Filter
+        const sevenDayWrap = document.createElement('div');
+        sevenDayWrap.className = 'filter-col-item';
+        sevenDayWrap.innerHTML = `
+          <label class="block text-[10px] font-extrabold text-emerald-300 mb-1 truncate" title="Sales Date vs Activation Date <= 7 Days">
+            <i class="fa-solid fa-clock mr-1"></i>7 Days Activated
+          </label>
+          <select id="sevenDayFilterSelect"
+            class="w-full bg-emerald-950/90 text-emerald-100 text-[11px] font-bold rounded-xl border border-emerald-500/60 px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+            <option value="ALL">All Devices</option>
+            <option value="WITHIN_7">Activated Within 7 Days (&le;7d)</option>
+            <option value="BEYOND_7">Activated After 7 Days (&gt;7d)</option>
+            <option value="NOT_ACTIVATED">Not Activated / Blank</option>
+          </select>
+        `;
+        quickGrid.appendChild(sevenDayWrap);
+
+        document.getElementById('sevenDayFilterSelect').addEventListener('change', function () {
+          State.sevenDayFilter = this.value;
+          State.overviewPage = 1;
+          applyFiltersAndRender();
+        });
+
+        PRIMARY_FILTER_COLS.forEach(col => {
+          if (col !== 'SEL NAME' && State.headers.includes(col)) {
+            quickGrid.appendChild(createFilterElement(col, 'qf'));
+          }
+        });
+
+        // 2. All 33+ Column Filters
+        State.headers.forEach(col => {
+          allGrid.appendChild(createFilterElement(col, 'all'));
+        });
+      }
+
+      // Toggle All 33 Filters Accordion
+      document.getElementById('toggleAll33FiltersBtn').addEventListener('click', () => {
+        const panel = document.getElementById('all33FiltersPanel');
+        const chevron = document.getElementById('all33Chevron');
+        panel.classList.toggle('hidden');
+        chevron.classList.toggle('rotate-180');
+      });
+
+      // Search inside All 33 Filters
+      document.getElementById('searchFilterColumnInput').addEventListener('input', function () {
+        const q = this.value.toLowerCase().trim();
+        document.querySelectorAll('#all33FiltersGrid .filter-col-item').forEach(el => {
+          el.classList.toggle('hidden', q !== '' && !el.dataset.colSearch.includes(q));
+        });
+      });
+
+      // Reset All Filters
+      document.getElementById('resetAllFiltersBtn').addEventListener('click', () => {
+        State.activeFilters = {};
+        State.sevenDayFilter = 'ALL';
+        document.querySelectorAll('.filter-input').forEach(el => { el.value = ''; });
+        const sdSel = document.getElementById('sevenDayFilterSelect');
+        if (sdSel) sdSel.value = 'ALL';
+        State.overviewPage = 1;
+        applyFiltersAndRender();
+        showToast('All filters reset.', 'info');
+      });
+
+      function renderActiveFilterPills() {
+        const bar = document.getElementById('activeFilterPillsBar');
+        const list = document.getElementById('activeFilterPillsList');
+        const entries = Object.entries(State.activeFilters);
+        const hasSevenDay = State.sevenDayFilter !== 'ALL';
+        const totalActive = entries.length + (hasSevenDay ? 1 : 0);
+
+        document.getElementById('all33BtnLabel').textContent = `All ${State.headers.length} Column Filters (${totalActive} active)`;
+
+        if (!totalActive) {
+          bar.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+
+        const sevenDayLabels = {
+          WITHIN_7: 'Activated Within 7 Days (<=7d)',
+          BEYOND_7: 'Activated After 7 Days (>7d)',
+          NOT_ACTIVATED: 'Not Activated / Blank'
+        };
+
+        bar.classList.remove('hidden');
+        let html = entries.map(([col, val]) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-100 text-[11px] font-semibold">
+            <span class="text-blue-300">${escapeHtml(col)}:</span> ${escapeHtml(val)}
+            <button type="button" data-remove-col="${escapeHtml(col)}" class="remove-pill-btn text-red-300 hover:text-white font-bold ml-0.5">&times;</button>
+          </span>
+        `).join('');
+
+        if (hasSevenDay) {
+          html += `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 text-[11px] font-bold">
+              <span class="text-emerald-300">7 Days Activated:</span> ${sevenDayLabels[State.sevenDayFilter]}
+              <button type="button" id="removeSevenDayPillBtn" class="text-red-300 hover:text-white font-bold ml-0.5">&times;</button>
+            </span>
+          `;
+        }
+
+        list.innerHTML = html;
+
+        list.querySelectorAll('.remove-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const col = btn.dataset.removeCol;
+            delete State.activeFilters[col];
+            document.querySelectorAll('.filter-input').forEach(el => {
+              if (el.dataset.filterCol === col) el.value = '';
+            });
+            State.overviewPage = 1;
+            applyFiltersAndRender();
+          });
+        });
+
+        const rem7 = document.getElementById('removeSevenDayPillBtn');
+        if (rem7) {
+          rem7.addEventListener('click', () => {
+            State.sevenDayFilter = 'ALL';
+            const sdSel = document.getElementById('sevenDayFilterSelect');
+            if (sdSel) sdSel.value = 'ALL';
+            State.overviewPage = 1;
+            applyFiltersAndRender();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6. CORE FILTERING & RENDER PIPELINE
+      // =========================================================================
+      function applyFiltersAndRender() {
+        const filterEntries = Object.entries(State.activeFilters);
+        const sevenDayMode = State.sevenDayFilter;
+
+        if (!filterEntries.length && sevenDayMode === 'ALL') {
+          State.filteredRows = State.rawRows;
+        } else {
+          State.filteredRows = State.rawRows.filter(row => {
+            if (sevenDayMode !== 'ALL' && row._actBucket !== sevenDayMode) return false;
+            for (let i = 0; i < filterEntries.length; i++) {
+              const [col, filterVal] = filterEntries[i];
+              const cellVal = row[col] || '';
+              if (HIGH_CARDINALITY_COLS.has(col)) {
+                if (!cellVal.toLowerCase().includes(filterVal.toLowerCase())) return false;
+              } else {
+                if (cellVal !== filterVal) return false;
+              }
+            }
+            return true;
+          });
+        }
+
+        renderActiveFilterPills();
+        computeAndRenderKPIs();
+        renderTargetVsAchTable();
+        renderPivotMatrix();
+        renderOverviewTable();
+        if (State.activeTab === 'tabCharts') {
+          renderCharts();
+        }
+      }
+
+      // =========================================================================
+      // 7. 6 KPI SUMMARY CARDS
+      // =========================================================================
+      function computeAndRenderKPIs() {
+        const rows = State.filteredRows;
+        const totalQty = rows.length;
+        let totalValCr = 0;
+        let sevenDayQty = 0;
+        const uniqueStores = new Set();
+
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          totalValCr += r._valCrNum;
+          if (r['GMCS Dealer Code']) uniqueStores.add(r['GMCS Dealer Code']);
+          if (r._actBucket === 'WITHIN_7') sevenDayQty++;
+        }
+
+        let totalTarget = 0;
+        uniqueStores.forEach(code => {
+          totalTarget += parseNum(State.targets[code]);
+        });
+
+        const achPct = totalTarget > 0 ? (totalQty / totalTarget) * 100 : 0;
+        const sevenDayPct = totalQty > 0 ? (sevenDayQty / totalQty) * 100 : 0;
+
+        document.getElementById('kpiSalesQty').textContent = totalQty.toLocaleString();
+        document.getElementById('kpiTargetQty').textContent = totalTarget.toLocaleString();
+
+        const achBadge = document.getElementById('kpiAchPct');
+        achBadge.textContent = `${achPct.toFixed(1)}%`;
+        achBadge.className = 'inline-block text-sm font-extrabold px-2 py-0.5 rounded-lg mt-0.5 ' +
+          (achPct >= 100 ? 'bg-emerald-100 text-emerald-700' :
+           achPct >= 75 ? 'bg-blue-100 text-samsung-blue' :
+           achPct >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700');
+
+        document.getElementById('kpiActiveStores').textContent = uniqueStores.size.toLocaleString();
+        document.getElementById('kpiValCr').textContent = `${totalValCr.toFixed(4)} Cr`;
+        document.getElementById('kpi7DayQty').textContent = sevenDayQty.toLocaleString();
+        document.getElementById('kpi7DayPct').textContent = `${sevenDayPct.toFixed(1)}%`;
+      }
+
+      // =========================================================================
+      // 8. TAB 1: STORE TARGET VS ACHIEVEMENT
+      // =========================================================================
+      function renderTargetVsAchTable() {
+        const storeMap = new Map();
+
+        State.filteredRows.forEach(r => {
+          const code = r['GMCS Dealer Code'] || 'Unassigned';
+          if (!storeMap.has(code)) {
+            storeMap.set(code, {
+              dealerCode: code,
+              dealerName: r['GMCS Dealer Name'] || '-',
+              selName: r['SEL NAME'] || '-',
+              chain: r['Chain'] || '-',
+              city: r['City'] || '-',
+              achieved: 0,
+              sevenDayAct: 0,
+              valCr: 0
+            });
+          }
+          const st = storeMap.get(code);
+          st.achieved += 1;
+          st.valCr += r._valCrNum;
+          if (r._actBucket === 'WITHIN_7') st.sevenDayAct += 1;
+        });
+
+        let list = Array.from(storeMap.values()).map(st => {
+          const target = parseNum(State.targets[st.dealerCode]);
+          const achPct = target > 0 ? (st.achieved / target) * 100 : 0;
+          const gap = target - st.achieved;
+          return { ...st, target, achPct, gap };
+        });
+
+        if (State.tvaSearch) {
+          const q = State.tvaSearch.toLowerCase();
+          list = list.filter(s =>
+            s.dealerCode.toLowerCase().includes(q) ||
+            s.dealerName.toLowerCase().includes(q) ||
+            s.selName.toLowerCase().includes(q) ||
+            s.chain.toLowerCase().includes(q) ||
+            s.city.toLowerCase().includes(q)
+          );
+        }
+
+        const { key, dir } = State.tvaSort;
+        list.sort((a, b) => {
+          const va = a[key], vb = b[key];
+          if (typeof va === 'number' && typeof vb === 'number') {
+            return dir === 'asc' ? va - vb : vb - va;
+          }
+          return dir === 'asc'
+            ? String(va).localeCompare(String(vb))
+            : String(vb).localeCompare(String(va));
+        });
+
+        State.tvaAggregated = list;
+
+        const tbody = document.getElementById('tvaTbody');
+        const tfoot = document.getElementById('tvaTfoot');
+
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="12" class="text-center py-8 text-slate-400">No store records match the current filters.</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        let sumTarget = 0, sumAch = 0, sum7D = 0, sumValCr = 0;
+
+        tbody.innerHTML = list.map((s, idx) => {
+          sumTarget += s.target;
+          sumAch += s.achieved;
+          sum7D += s.sevenDayAct;
+          sumValCr += s.valCr;
+
+          const barColor = s.achPct >= 100 ? 'bg-emerald-500' :
+                           s.achPct >= 75 ? 'bg-samsung-accent' :
+                           s.achPct >= 50 ? 'bg-amber-500' : 'bg-red-500';
+          const badgeColor = s.achPct >= 100 ? 'text-emerald-700' :
+                             s.achPct >= 75 ? 'text-samsung-blue' :
+                             s.achPct >= 50 ? 'text-amber-700' : 'text-red-600';
+          const gapDisplay = s.gap > 0
+            ? `<span class="text-red-600 font-bold">-${s.gap}</span>`
+            : `<span class="text-emerald-600 font-bold">+${Math.abs(s.gap)}</span>`;
+
+          return `
+            <tr class="hover:bg-blue-50/40 transition-colors">
+              <td class="py-2 px-3 text-center text-slate-400 font-semibold">${idx + 1}</td>
+              <td class="py-2 px-3 font-mono font-bold text-samsung-blue bg-white sticky-col-left border-r border-slate-200">${escapeHtml(s.dealerCode)}</td>
+              <td class="py-2 px-3 font-semibold text-slate-800 max-w-[200px] truncate" title="${escapeHtml(s.dealerName)}">${escapeHtml(s.dealerName)}</td>
+              <td class="py-2 px-3 font-bold text-indigo-700">${escapeHtml(s.selName)}</td>
+              <td class="py-2 px-3 text-slate-600">${escapeHtml(s.chain)}</td>
+              <td class="py-2 px-3 text-slate-600">${escapeHtml(s.city)}</td>
+              <td class="py-1.5 px-2 text-center bg-blue-50/40">
+                <input type="number" min="0" value="${s.target}" data-dealer="${escapeHtml(s.dealerCode)}"
+                  class="inline-target-input w-16 text-center font-bold text-slate-900 bg-white border border-blue-200 rounded-lg py-1 px-1.5 focus:outline-none focus:ring-2 focus:ring-samsung-accent" />
+              </td>
+              <td class="py-2 px-3 text-center font-extrabold text-slate-900">${s.achieved.toLocaleString()}</td>
+              <td class="py-2 px-3 text-center font-extrabold text-teal-700 bg-teal-50/40">${s.sevenDayAct.toLocaleString()}</td>
+              <td class="py-2 px-3 text-center">${gapDisplay}</td>
+              <td class="py-2 px-3">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full ${barColor} rounded-full" style="width: ${Math.min(s.achPct, 100)}%"></div>
+                  </div>
+                  <span class="text-[11px] font-extrabold w-11 text-right ${badgeColor}">${s.achPct.toFixed(1)}%</span>
+                </div>
+              </td>
+              <td class="py-2 px-3 text-right font-mono font-semibold text-slate-700">${s.valCr.toFixed(4)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalAchPct = sumTarget > 0 ? (sumAch / sumTarget) * 100 : 0;
+        const totalGap = sumTarget - sumAch;
+
+        tfoot.innerHTML = `
+          <tr>
+            <td class="py-2.5 px-3 bg-slate-200"></td>
+            <td class="py-2.5 px-3 bg-slate-200 sticky-foot-corner border-r border-slate-300 uppercase">Total (${list.length})</td>
+            <td colspan="4" class="py-2.5 px-3 bg-slate-200"></td>
+            <td class="py-2.5 px-3 text-center bg-blue-100 text-samsung-dark">${sumTarget.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-center bg-slate-200">${sumAch.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-center bg-teal-100 text-teal-900">${sum7D.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-center bg-slate-200">${totalGap > 0 ? '-' + totalGap : '+' + Math.abs(totalGap)}</td>
+            <td class="py-2.5 px-3 text-center bg-slate-200">${totalAchPct.toFixed(1)}%</td>
+            <td class="py-2.5 px-3 text-right font-mono bg-slate-200">${sumValCr.toFixed(4)}</td>
+          </tr>
+        `;
+
+        // Inline target editing
+        tbody.querySelectorAll('.inline-target-input').forEach(inp => {
+          inp.addEventListener('change', function () {
+            const code = this.dataset.dealer;
+            const val = Math.max(0, parseNum(this.value));
+            State.targets[code] = val;
+            saveTargets();
+            computeAndRenderKPIs();
+            renderTargetVsAchTable();
+            if (State.activeTab === 'tabCharts') renderCharts();
+          });
+        });
+      }
+
+      document.getElementById('tvaSearchInput').addEventListener('input', function () {
+        State.tvaSearch = this.value.trim();
+        renderTargetVsAchTable();
+      });
+
+      document.querySelectorAll('.tva-sort').forEach(th => {
+        th.addEventListener('click', () => {
+          const k = th.dataset.sort;
+          if (State.tvaSort.key === k) {
+            State.tvaSort.dir = State.tvaSort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            State.tvaSort = { key: k, dir: 'desc' };
+          }
+          renderTargetVsAchTable();
+        });
+      });
+
+      // Copy WhatsApp Summary (iframe-safe execCommand)
+      document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+        if (!State.tvaAggregated.length) return;
+        let sumT = 0, sumA = 0, sum7 = 0;
+        const lines = State.tvaAggregated.slice(0, 25).map((s, i) => {
+          sumT += s.target; sumA += s.achieved; sum7 += s.sevenDayAct;
+          return `${i + 1}. *${s.dealerCode}* (${s.city}) | Tgt: ${s.target} | Ach: *${s.achieved}* (${s.achPct.toFixed(0)}%) | 7D: ${s.sevenDayAct}`;
+        });
+        const totPct = sumT > 0 ? ((sumA / sumT) * 100).toFixed(1) : '0.0';
+        const text = `*Samsung GMCS Target vs Achievement*\n` +
+          `Total Ach: *${sumA}* / Tgt: *${sumT}* (*${totPct}%*) | 7D Validated: *${sum7}*\n\n` +
+          lines.join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('WhatsApp summary copied to clipboard!', 'success');
+        } catch (e) {
+          showToast('Copy failed in this browser.', 'error');
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('exportTvaExcelBtn').addEventListener('click', () => {
+        if (!State.tvaAggregated.length) return;
+        const rows = State.tvaAggregated.map((s, i) => ({
+          '#': i + 1,
+          'GMCS Dealer Code': s.dealerCode,
+          'GMCS Dealer Name': s.dealerName,
+          'SEL NAME': s.selName,
+          'Chain': s.chain,
+          'City': s.city,
+          'Target Qty': s.target,
+          'Achieved Qty': s.achieved,
+          '7D Act. Qty': s.sevenDayAct,
+          'Gap': s.gap,
+          'Ach %': Number(s.achPct.toFixed(1)),
+          'Val CR': Number(s.valCr.toFixed(4))
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Target_vs_Ach');
+        XLSX.writeFile(wb, 'GMCS_Target_vs_Achievement.xlsx');
+      });
+
+      // =========================================================================
+      // 9. TAB 2: AUTO-PIVOT MATRIX
+      // =========================================================================
+      function renderPivotMatrix() {
+        const rowField = document.getElementById('pivotRowSelect').value;
+        const colField = document.getElementById('pivotColSelect').value;
+        const metric = document.getElementById('pivotMetricSelect').value;
+
+        const thead = document.getElementById('pivotThead');
+        const tbody = document.getElementById('pivotTbody');
+        const tfoot = document.getElementById('pivotTfoot');
+
+        if (!State.filteredRows.length) {
+          thead.innerHTML = '';
+          tbody.innerHTML = `<tr><td class="text-center py-8 text-slate-400">No data for current filters.</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        const colSet = new Set();
+        const pivot = new Map();
+        const colTotals = {};
+        let grandTotal = 0;
+
+        State.filteredRows.forEach(r => {
+          const rKey = r[rowField] || 'Blank';
+          const cKey = r[colField] || 'Blank';
+          const val = metric === 'qty' ? 1 : (metric === 'valCr' ? r._valCrNum : r._dpNum);
+
+          colSet.add(cKey);
+          if (!pivot.has(rKey)) pivot.set(rKey, { total: 0, cols: {} });
+          const entry = pivot.get(rKey);
+          entry.cols[cKey] = (entry.cols[cKey] || 0) + val;
+          entry.total += val;
+          colTotals[cKey] = (colTotals[cKey] || 0) + val;
+          grandTotal += val;
+        });
+
+        const cols = (colField === 'Sales Date')
+          ? sortDateLabels(Array.from(colSet))
+          : Array.from(colSet).sort((a, b) => (colTotals[b] || 0) - (colTotals[a] || 0));
+
+        const rows = Array.from(pivot.entries()).sort((a, b) => b[1].total - a[1].total);
+        const fmt = (v) => {
+          if (!v) return '-';
+          if (metric === 'valCr') return v.toFixed(4);
+          return Math.round(v).toLocaleString();
+        };
+
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3 bg-slate-100 sticky-corner border-r border-slate-300 min-w-[160px]">${escapeHtml(rowField)}</th>
+            ${cols.map(c => `<th class="py-2.5 px-2.5 text-center bg-slate-50 border-r border-slate-200">${escapeHtml(c)}</th>`).join('')}
+            <th class="py-2.5 px-3 text-center bg-blue-100 text-samsung-dark">Grand Total</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = rows.map(([rKey, data]) => `
+          <tr class="hover:bg-blue-50/40">
+            <td class="py-2 px-3 font-bold text-slate-800 bg-white sticky-col-left border-r border-slate-200">${escapeHtml(rKey)}</td>
+            ${cols.map(c => {
+              const v = data.cols[c] || 0;
+              return `<td class="py-2 px-2.5 text-center border-r border-slate-100 ${v > 0 ? 'font-bold text-slate-900 bg-blue-50/20' : 'text-slate-300'}">${fmt(v)}</td>`;
+            }).join('')}
+            <td class="py-2 px-3 text-center font-extrabold bg-blue-50 text-samsung-blue">${fmt(data.total)}</td>
+          </tr>
+        `).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td class="py-2.5 px-3 bg-slate-200 sticky-foot-corner border-r border-slate-300 uppercase">Grand Total</td>
+            ${cols.map(c => `<td class="py-2.5 px-2.5 text-center bg-slate-200 border-r border-slate-300">${fmt(colTotals[c])}</td>`).join('')}
+            <td class="py-2.5 px-3 text-center bg-blue-200 text-samsung-dark">${fmt(grandTotal)}</td>
+          </tr>
+        `;
+      }
+
+      ['pivotRowSelect', 'pivotColSelect', 'pivotMetricSelect'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderPivotMatrix);
+      });
+
+      document.getElementById('exportPivotExcelBtn').addEventListener('click', () => {
+        const tbl = document.getElementById('pivotTable');
+        if (!tbl) return;
+        XLSX.writeFile(XLSX.utils.table_to_book(tbl), 'GMCS_Auto_Pivot.xlsx');
+      });
+
+      // =========================================================================
+      // 10. TAB 3: FULL 33-COLUMN EXCEL OVERVIEW
+      // =========================================================================
+      function renderOverviewTable() {
+        const thead = document.getElementById('overviewThead');
+        const tbody = document.getElementById('overviewTbody');
+
+        let rows = State.filteredRows;
+        if (State.overviewSearch) {
+          const q = State.overviewSearch.toLowerCase();
+          rows = rows.filter(r => State.headers.some(h => (r[h] || '').toLowerCase().includes(q)));
+        }
+
+        const total = rows.length;
+        const pageSize = State.overviewPageSize;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (State.overviewPage > totalPages) State.overviewPage = totalPages;
+
+        const startIdx = (State.overviewPage - 1) * pageSize;
+        const pageRows = rows.slice(startIdx, startIdx + pageSize);
+
+        document.getElementById('overviewRowCounter').textContent =
+          `Showing ${total ? startIdx + 1 : 0}–${Math.min(startIdx + pageSize, total)} of ${total.toLocaleString()} filtered rows`;
+        document.getElementById('overviewPageInfo').textContent = `Page ${State.overviewPage} of ${totalPages}`;
+        document.getElementById('prevPageBtn').disabled = State.overviewPage <= 1;
+        document.getElementById('nextPageBtn').disabled = State.overviewPage >= totalPages;
+
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-2.5 bg-slate-200 text-slate-700 text-center border-r border-slate-300">#</th>
+            ${State.headers.map(h => {
+              const cls = XL_YELLOW_COLS.has(h) ? 'xl-yellow' :
+                          XL_RED_TEXT_COLS.has(h) ? 'xl-red-text' :
+                          XL_GREEN_COLS.has(h) ? 'xl-green' : 'xl-default';
+              return `<th class="py-2.5 px-3 border-r border-slate-300 ${cls}">${escapeHtml(h)}</th>`;
+            }).join('')}
+            <th class="py-2.5 px-3 bg-teal-100 text-teal-900 text-center border-r border-slate-300">Act. Gap (Days)</th>
+          </tr>
+        `;
+
+        if (!pageRows.length) {
+          tbody.innerHTML = `<tr><td colspan="${State.headers.length + 2}" class="text-center py-8 text-slate-400">No matching rows found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = pageRows.map((r, idx) => {
+          let gapBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Pending</span>`;
+          if (r._actBucket === 'WITHIN_7') {
+            gapBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${r._gapDays}d &#10003;</span>`;
+          } else if (r._actBucket === 'BEYOND_7') {
+            const lbl = r._gapDays !== null ? `${r._gapDays}d &#10005;` : '&gt;7d &#10005;';
+            gapBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">${lbl}</span>`;
+          }
+
+          return `
+            <tr class="hover:bg-blue-50/40">
+              <td class="py-1.5 px-2.5 text-center text-slate-400 border-r border-slate-100">${startIdx + idx + 1}</td>
+              ${State.headers.map(h => `<td class="py-1.5 px-3 border-r border-slate-100 text-slate-700">${escapeHtml(r[h] || '-')}</td>`).join('')}
+              <td class="py-1.5 px-3 text-center border-r border-slate-100">${gapBadge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('overviewGlobalSearch').addEventListener('input', function () {
+        State.overviewSearch = this.value.trim();
+        State.overviewPage = 1;
+        renderOverviewTable();
+      });
+
+      document.getElementById('overviewPageSize').addEventListener('change', function () {
+        State.overviewPageSize = parseInt(this.value, 10) || 100;
+        State.overviewPage = 1;
+        renderOverviewTable();
+      });
+
+      document.getElementById('prevPageBtn').addEventListener('click', () => {
+        if (State.overviewPage > 1) { State.overviewPage--; renderOverviewTable(); }
+      });
+      document.getElementById('nextPageBtn').addEventListener('click', () => {
+        State.overviewPage++; renderOverviewTable();
+      });
+
+      document.getElementById('exportFilteredSheetBtn').addEventListener('click', () => {
+        if (!State.filteredRows.length) return;
+        const cleanRows = State.filteredRows.map(r => {
+          const obj = {};
+          State.headers.forEach(h => { obj[h] = r[h]; });
+          obj['Act. Gap (Days)'] = r._gapDays !== null ? r._gapDays : 'Pending';
+          return obj;
+        });
+        const ws = XLSX.utils.json_to_sheet(cleanRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Filtered_GMCS');
+        XLSX.writeFile(wb, 'GMCS_Filtered_Data.xlsx');
+      });
+
+      // =========================================================================
+      // 11. TAB 4: VISUAL CHARTS (CHART.JS)
+      // =========================================================================
+      function renderCharts() {
+        // Chart 1: Top 15 Stores Target vs Achieved
+        const top15 = [...State.tvaAggregated].sort((a, b) => b.achieved - a.achieved).slice(0, 15);
+        if (State.charts.topStores) State.charts.topStores.destroy();
+        State.charts.topStores = new Chart(document.getElementById('topStoresChart').getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: top15.map(s => s.dealerCode),
+            datasets: [
+              { label: 'Target Qty', data: top15.map(s => s.target), backgroundColor: '#cbd5e1', borderRadius: 6 },
+              { label: 'Achieved Qty', data: top15.map(s => s.achieved), backgroundColor: '#034EA2', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+
+        // Chart 2: Share Doughnut
+        const shareCounts = {};
+        State.filteredRows.forEach(r => {
+          const k = r[State.chartShareField] || 'Other';
+          shareCounts[k] = (shareCounts[k] || 0) + 1;
+        });
+        const shareEntries = Object.entries(shareCounts).sort((a, b) => b[1] - a[1]);
+        if (State.charts.doughnut) State.charts.doughnut.destroy();
+        State.charts.doughnut = new Chart(document.getElementById('shareDoughnutChart').getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: shareEntries.length ? shareEntries.map(x => x[0]) : ['No Data'],
+            datasets: [{
+              data: shareEntries.length ? shareEntries.map(x => x[1]) : [1],
+              backgroundColor: ['#034EA2', '#2B80FF', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4']
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '62%' }
+        });
+
+        // Chart 3: Date-wise Sales Trend
+        const dateCounts = {};
+        State.filteredRows.forEach(r => {
+          const d = r['Sales Date'] || 'Undated';
+          dateCounts[d] = (dateCounts[d] || 0) + 1;
+        });
+        const sortedDates = sortDateLabels(Object.keys(dateCounts));
+        if (State.charts.trend) State.charts.trend.destroy();
+        State.charts.trend = new Chart(document.getElementById('dateTrendChart').getContext('2d'), {
+          type: State.chartTrendType,
+          data: {
+            labels: sortedDates,
+            datasets: [{
+              label: 'Units Sold',
+              data: sortedDates.map(d => dateCounts[d]),
+              backgroundColor: 'rgba(3, 78, 162, 0.85)',
+              borderColor: '#034EA2',
+              borderRadius: 6,
+              tension: 0.35,
+              fill: State.chartTrendType === 'line'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      document.querySelectorAll('.share-switch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          State.chartShareField = btn.dataset.share;
+          document.querySelectorAll('.share-switch-btn').forEach(b => {
+            b.className = 'share-switch-btn px-2 py-1 rounded-lg ' +
+              (b === btn ? 'bg-white shadow-xs text-samsung-blue' : 'text-slate-600');
+          });
+          renderCharts();
+        });
+      });
+
+      document.getElementById('trendBarBtn').addEventListener('click', () => {
+        State.chartTrendType = 'bar';
+        document.getElementById('trendBarBtn').className = 'px-2.5 py-1 rounded-lg bg-white shadow-xs text-samsung-blue text-[11px]';
+        document.getElementById('trendLineBtn').className = 'px-2.5 py-1 rounded-lg text-slate-600 text-[11px]';
+        renderCharts();
+      });
+
+      document.getElementById('trendLineBtn').addEventListener('click', () => {
+        State.chartTrendType = 'line';
+        document.getElementById('trendLineBtn').className = 'px-2.5 py-1 rounded-lg bg-white shadow-xs text-samsung-blue text-[11px]';
+        document.getElementById('trendBarBtn').className = 'px-2.5 py-1 rounded-lg text-slate-600 text-[11px]';
+        renderCharts();
+      });
+
+      // =========================================================================
+      // 12. TAB SWITCHING & RESET
+      // =========================================================================
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.tab;
+          State.activeTab = targetId;
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            if (b === btn) {
+              b.classList.add('bg-samsung-blue', 'text-white', 'shadow-sm');
+              b.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            } else {
+              b.classList.remove('bg-samsung-blue', 'text-white', 'shadow-sm');
+              b.classList.add('text-slate-600', 'hover:bg-slate-100');
+            }
+          });
+
+          document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('hidden', p.id !== targetId);
+          });
+
+          if (targetId === 'tabCharts') renderCharts();
+        });
+      });
+
+      document.getElementById('resetPortalBtn').addEventListener('click', () => {
+        State.rawRows = [];
+        State.filteredRows = [];
+        State.activeFilters = {};
+        State.sevenDayFilter = 'ALL';
+        document.getElementById('dashboardContainer').classList.add('hidden');
+        document.getElementById('salesFileInfo').classList.add('hidden');
+        document.getElementById('targetFileInfo').classList.add('hidden');
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+        document.getElementById('statusText').textContent = 'No Data Loaded';
+        salesFileInput.value = '';
+        targetFileInput.value = '';
+        showToast('Portal reset. Upload a sheet or load demo data.', 'info');
+      });
+
+      // =========================================================================
+      // 13. WEST REGION DEMO DATA GENERATOR (ALL 33 COLUMNS + 7-DAY MIX)
+      // =========================================================================
+      document.getElementById('loadDemoBtn').addEventListener('click', () => {
+        const stores = [
+          { code: 'MHAD001021', name: 'Reliance Digital Phoenix Pune', region: 'WEST1', state: 'MAHARASHTRA', city: 'PUNE', chain: 'Reliance', zsm: 'RAJESH KULKARNI', abm: 'AMIT DESHMUKH', sel: 'ROSHAN SONAWANE', spcCode: 'WSPC101', spcName: 'ROHIT PATIL', target: 28 },
+          { code: 'MHAD001045', name: 'Croma Seasons Mall Pune', region: 'WEST1', state: 'MAHARASHTRA', city: 'PUNE', chain: 'Croma', zsm: 'RAJESH KULKARNI', abm: 'AMIT DESHMUKH', sel: 'ROSHAN SONAWANE', spcCode: 'WSPC102', spcName: 'VAIBHAV ZAMBARE', target: 26 },
+          { code: 'MHAD002019', name: 'Vijay Sales Andheri West', region: 'WEST1', state: 'MAHARASHTRA', city: 'MUMBAI', chain: 'Vijay Sales', zsm: 'RAJESH KULKARNI', abm: 'VIKRAM SHINDE', sel: 'PRITESH MORE', spcCode: 'WSPC103', spcName: 'AKASH MORE', target: 32 },
+          { code: 'MHAD002088', name: 'Croma R-City Ghatkopar', region: 'WEST1', state: 'MAHARASHTRA', city: 'MUMBAI', chain: 'Croma', zsm: 'RAJESH KULKARNI', abm: 'VIKRAM SHINDE', sel: 'PRITESH MORE', spcCode: 'WSPC104', spcName: 'PRIYA NAIR', target: 22 },
+          { code: 'MHAD003112', name: 'Sangeetha Mobiles Nagpur', region: 'WEST4', state: 'MAHARASHTRA', city: 'NAGPUR', chain: 'Sangeetha', zsm: 'SANDEEP JOSHI', abm: 'NITIN GAWANDE', sel: 'AMIT PATIL', spcCode: 'WSPC105', spcName: 'SANKET RAUT', target: 18 },
+          { code: 'GUJD004011', name: 'Reliance Digital AlphaOne', region: 'WEST3', state: 'GUJARAT', city: 'AHMEDABAD', chain: 'Reliance', zsm: 'MANISH PATEL', abm: 'HARDIK SHAH', sel: 'VIKAS DESHMUKH', spcCode: 'WSPC106', spcName: 'KRUNAL MEHTA', target: 26 },
+          { code: 'GUJD004055', name: 'Croma SG Highway', region: 'WEST3', state: 'GUJARAT', city: 'AHMEDABAD', chain: 'Croma', zsm: 'MANISH PATEL', abm: 'HARDIK SHAH', sel: 'VIKAS DESHMUKH', spcCode: 'WSPC107', spcName: 'DIVYA TRIVEDI', target: 20 },
+          { code: 'GUJD005022', name: 'Poorvika Mobiles Surat', region: 'WEST3', state: 'GUJARAT', city: 'SURAT', chain: 'Poorvika', zsm: 'MANISH PATEL', abm: 'BHAVESH DESAI', sel: 'VIKAS DESHMUKH', spcCode: 'WSPC108', spcName: 'YASH SOLANKI', target: 19 },
+          { code: 'GUJD005090', name: 'Vijay Sales Vadodara', region: 'WEST3', state: 'GUJARAT', city: 'VADODARA', chain: 'Vijay Sales', zsm: 'MANISH PATEL', abm: 'BHAVESH DESAI', sel: 'SNEHA KULKARNI', spcCode: 'WSPC109', spcName: 'MEHUL PARMAR', target: 21 },
+          { code: 'MPD006014', name: 'Reliance Digital C21 Mall', region: 'WEST4', state: 'MADHYA PRADESH', city: 'INDORE', chain: 'Reliance', zsm: 'SANDEEP JOSHI', abm: 'RAHUL VERMA', sel: 'AMIT PATIL', spcCode: 'WSPC110', spcName: 'ANKIT SHARMA', target: 25 },
+          { code: 'MPD006077', name: 'Croma DB City Bhopal', region: 'WEST4', state: 'MADHYA PRADESH', city: 'BHOPAL', chain: 'Croma', zsm: 'SANDEEP JOSHI', abm: 'RAHUL VERMA', sel: 'SNEHA KULKARNI', spcCode: 'WSPC111', spcName: 'POOJA TIWARI', target: 18 },
+          { code: 'MHAD007033', name: 'Poorvika Mobiles Nashik', region: 'WEST1', state: 'MAHARASHTRA', city: 'NASHIK', chain: 'Poorvika', zsm: 'RAJESH KULKARNI', abm: 'AMIT DESHMUKH', sel: 'ROSHAN SONAWANE', spcCode: 'WSPC112', spcName: 'OMKAR PAWAR', target: 16 }
+        ];
+
+        const products = [
+          { model: 'SM-S948B', code: 'S948B', focus: 'S26 Ultra', dp: 124999, seg1: 'Ultra Premium', seg2: '>100K', segType: 'Flagship', cat: 'Flagship', net: '5G' },
+          { model: 'SM-F971B', code: 'F971B', focus: 'Z Fold 8', dp: 164999, seg1: 'Foldable', seg2: '>100K', segType: 'Flagship', cat: 'Flagship', net: '5G' },
+          { model: 'SM-S942B', code: 'S942B', focus: 'S26', dp: 79999, seg1: 'Premium', seg2: '70K-100K', segType: 'Flagship', cat: 'Flagship', net: '5G' },
+          { model: 'SM-A576B', code: 'A576B', focus: 'A57 5G', dp: 38999, seg1: 'High', seg2: '30K-40K', segType: 'A-Series', cat: 'Mid-High', net: '5G' },
+          { model: 'SM-A376B', code: 'A376B', focus: 'A37 5G', dp: 29999, seg1: 'Mid', seg2: '20K-30K', segType: 'A-Series', cat: 'Mid', net: '5G' },
+          { model: 'SM-A176N', code: 'A176N', focus: 'A17 5G', dp: 17999, seg1: 'Mass', seg2: '15K-20K', segType: 'A-Series', cat: 'Mass', net: '5G' },
+          { model: 'SM-A076B', code: 'A076B', focus: 'A07 5G', dp: 12999, seg1: 'Entry', seg2: '10K-15K', segType: 'A-Series', cat: 'Mass', net: '5G' },
+          { model: 'SM-X820', code: 'X820', focus: 'Tab S10+', dp: 84999, seg1: 'Tablet', seg2: '>50K', segType: 'Tab', cat: 'Tablets', net: '5G' },
+          { model: 'NP750X', code: 'NP750', focus: 'Galaxy Book5', dp: 72999, seg1: 'Laptop', seg2: '>50K', segType: 'NPC', cat: 'NPC', net: 'Wi-Fi' }
+        ];
+
+        const dates = ['01-Dec-26', '02-Dec-26', '03-Dec-26', '04-Dec-26', '05-Dec-26', '06-Dec-26', '07-Dec-26'];
+        const ymdDates = ['20261201', '20261202', '20261203', '20261204', '20261205', '20261206', '20261207'];
+
+        stores.forEach(st => {
+          if (!State.targets[st.code]) State.targets[st.code] = st.target;
+        });
+        saveTargets();
+
+        const demoRows = [];
+        for (let i = 0; i < 300; i++) {
+          const st = stores[i % stores.length];
+          const prod = products[(i * 7 + (i % 5)) % products.length];
+          const dIdx = i % dates.length;
+          const saleDay = dIdx + 1;
+          const mod = i % 12;
+          const isActivated = (mod !== 10 && mod !== 11) ? 'Yes' : 'No';
+          let actDateStr = '';
+          if (isActivated === 'Yes') {
+            const gap = (mod === 8 || mod === 9) ? (8 + (i % 5)) : (i % 7);
+            const actDay = saleDay + gap;
+            actDateStr = `${String(actDay).padStart(2, '0')}-Dec-26`;
+          }
+          const valCr = Number((prod.dp / 10000000).toFixed(6));
+
+          demoRows.push({
+            'GMCS SPC Code': st.spcCode,
+            'GMCS Dealer Code': st.code,
+            'SEL NAME': st.sel,
+            'Model': prod.model,
+            'DP': prod.dp,
+            'Val CR': valCr,
+            'Sales Date': dates[dIdx],
+            'Focus': prod.focus,
+            'SEG1': prod.seg1,
+            'SEG2': prod.seg2,
+            'ZSM': st.zsm,
+            'ABM Name': st.abm,
+            'Chain': st.chain,
+            'IMEI': '35891206' + String(1000000 + i),
+            'Model Code': prod.code,
+            'Region': st.region,
+            'State': st.state,
+            'City': st.city,
+            'GMCS SPC Name': st.spcName,
+            'GMCS Dealer Name': st.name,
+            'DMS Seller Code': 'DMS' + (5000 + (i % 12)),
+            'DMS Seller Name': st.spcName,
+            'DMS Dealer Code': 'D' + st.code,
+            'DMS Dealer Name': st.name,
+            'Sales In Date(yyyymmdd)': ymdDates[dIdx],
+            'Validation Remarks': isActivated === 'Yes' ? 'Valid' : 'Pending Activation',
+            'Dealer Group': st.chain + ' Group',
+            'Activation Status': isActivated,
+            'Activation Date': actDateStr,
+            'SalesCategory': prod.cat === 'NPC' ? 'IT' : 'Mobile',
+            'SEG TYPE': prod.segType,
+            'Model Category': prod.cat,
+            '4G/5G': prod.net
+          });
+        }
+
+        loadDataset(demoRows, 'Region West GMCS Dec 2026 (Demo)');
+      });
+    });
+  </script>
+</body>
+</html>
